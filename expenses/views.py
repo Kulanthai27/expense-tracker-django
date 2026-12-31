@@ -5,11 +5,13 @@ from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Expense
 from .forms import ExpenseForm
+from django.db.models.functions import TruncMonth
 
 
 @login_required
 def expense_list(request):
-    expenses = Expense.objects.filter(user=request.user)
+    user_expenses = Expense.objects.filter(user=request.user)
+    expenses = user_expenses
 
     category = request.GET.get('category', '')
     if category:
@@ -17,11 +19,28 @@ def expense_list(request):
 
     total = expenses.aggregate(total=Sum('amount'))['total'] or 0
 
+    # Chart data (ella expenses um)
+    cat_rows = (user_expenses.values('category')
+                .annotate(total=Sum('amount')).order_by('-total'))
+    category_chart = {
+        'labels': [r['category'] for r in cat_rows],
+        'values': [float(r['total']) for r in cat_rows],
+    }
+
+    month_rows = (user_expenses.annotate(month=TruncMonth('date'))
+                  .values('month').annotate(total=Sum('amount')).order_by('month'))
+    monthly_chart = {
+        'labels': [r['month'].strftime('%b %Y') for r in month_rows],
+        'values': [float(r['total']) for r in month_rows],
+    }
+
     context = {
         'expenses': expenses,
         'total': total,
         'category': category,
         'category_choices': Expense.CATEGORY_CHOICES,
+        'category_chart': category_chart,
+        'monthly_chart': monthly_chart,
     }
     return render(request, 'expenses/expense_list.html', context)
 

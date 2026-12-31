@@ -7,7 +7,20 @@
         <small class="text-muted">Total spent</small>
     </div>
 </div>
-
+<div class="row g-3 mb-4">
+    <div class="col-md-5">
+        <div class="card"><div class="card-body">
+            <h6 class="card-title">By Category</h6>
+            <canvas id="categoryChart"></canvas>
+        </div></div>
+    </div>
+    <div class="col-md-7">
+        <div class="card"><div class="card-body">
+            <h6 class="card-title">Monthly Spending</h6>
+            <canvas id="monthlyChart"></canvas>
+        </div></div>
+    </div>
+</div>
 <a href="{% url 'add_expense' %}" class="btn btn-primary mb-3">+ Add Expense</a>
 
 <form method="get" class="row g-2 mb-3">
@@ -58,4 +71,33 @@
         {% endfor %}
     </tbody>
 </table>
+
+
+{{ category_chart|json_script:"category-data" }}
+{{ monthly_chart|json_script:"monthly-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const catData = JSON.parse(document.getElementById('category-data').textContent);
+    const monthData = JSON.parse(document.getElementById('monthly-data').textContent);
+
+    if (catData.labels.length > 0) {
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: catData.labels,
+                datasets: [{ data: catData.values }]
+            }
+        });
+
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthData.labels,
+                datasets: [{ label: 'Spent (₹)', data: monthData.values }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+</script>
 {% endblock %}
