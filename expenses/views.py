@@ -6,6 +6,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Expense
 from .forms import ExpenseForm
 from django.db.models.functions import TruncMonth
+import csv
+from django.http import HttpResponse
 
 
 @login_required
@@ -90,3 +92,15 @@ def signup(request):
     else:
         form = UserCreationForm()
     return render(request, 'expenses/signup.html', {'form': form})
+
+@login_required
+def export_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="expenses.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Date', 'Title', 'Category', 'Amount', 'Notes'])
+    for e in Expense.objects.filter(user=request.user):
+        writer.writerow([e.date, e.title, e.category, e.amount, e.notes])
+
+    return response
