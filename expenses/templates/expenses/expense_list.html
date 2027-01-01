@@ -7,6 +7,23 @@
         <small class="text-muted">Total spent</small>
     </div>
 </div>
+
+{% if budget_info %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h6 class="card-title">This month's budget</h6>
+        <div class="progress mb-2">
+            <div class="progress-bar {% if budget_info.over %}bg-danger{% else %}bg-success{% endif %}"
+                 style="width: {{ budget_info.percent }}%">{{ budget_info.percent }}%</div>
+        </div>
+        <small>₹ {{ budget_info.spent }} / ₹ {{ budget_info.limit }}</small>
+        {% if budget_info.over %}
+        <div class="text-danger mt-1">Budget limit exceeded!</div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <div class="row g-3 mb-4">
     <div class="col-md-5">
         <div class="card"><div class="card-body">
@@ -25,6 +42,7 @@
 <div class="d-flex gap-2 mb-3">
     <a href="{% url 'add_expense' %}" class="btn btn-primary">+ Add Expense</a>
     <a href="{% url 'export_csv' %}" class="btn btn-outline-success">Export CSV</a>
+    <a href="{% url 'set_budget' %}" class="btn btn-outline-dark">Set Budget</a>
 </div>
 
 <form method="get" class="row g-2 mb-3">

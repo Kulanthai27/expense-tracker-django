@@ -11,4 +11,5 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='expenses/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('export/', views.export_csv, name='export_csv'),
+    path('budget/', views.set_budget, name='set_budget'),
 ]

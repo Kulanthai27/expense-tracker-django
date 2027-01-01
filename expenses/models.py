@@ -19,8 +19,16 @@ class Expense(models.Model):
     date = models.DateField()
     notes = models.TextField(blank=True)
 
-    class Meta:
-        ordering = ['-date']
+class Meta:
+    ordering = ['-date']
 
     def __str__(self):
         return f"{self.title} - {self.amount}"
+
+
+class Budget(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    monthly_limit = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.user} - {self.monthly_limit}"
